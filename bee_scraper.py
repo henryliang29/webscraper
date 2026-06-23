@@ -6,6 +6,8 @@ from scrapingbee import ScrapingBeeClient
 from dotenv import load_dotenv
 import requests
 import json
+from src.Data.ticker_symbols import tickers
+import re
 
 def send_request():
     load_dotenv("config.env")
@@ -16,7 +18,7 @@ def send_request():
     ai_paid_or_free_rules = "free"
     ai_target_audience_rules = "sports fans"
 
-    client = ScrapingBeeClient(api_key=ACCESS_TOKEN)
+    #client = ScrapingBeeClient(api_key=ACCESS_TOKEN)
 
     """ Gets the AI extracted data
     response = requests.get(
@@ -30,16 +32,16 @@ def send_request():
     )
     """
 
-    response = requests.get(
+"""    response = requests.get(
         url=BASE_URL,
         params={
             'api_key': os.getenv("beescraper_ACCESS_TOKEN"),
-            'search': 'Donald Trump',
+            'search': 'Donald Trump stock tko',
             'search_type': 'news',
             #'page': '1'
-            'date_range': 'past_hour'
+            #'date_range': 'recent'
         },
-    )
+    )"""
 
     print('Response HTTP Status Code: ', response.status_code)
     #print('Response Body: ', response.text)
@@ -48,9 +50,17 @@ def send_request():
 
     for i in data['news_results']:
         print("------->" + json.dumps(i, indent=2))
-        if i['position'] == 3:
-            break
-    
+
+        snippet = i['snippet']
+        matches = [sub for sub in tickers if re.search(rf"\b{re.escape(sub)}\b", snippet)]
+
+        for match in matches:
+            if len(match) > 2:
+                print(f"Match found: {match}")
+
+        """if i['position'] == 10:
+            break"""
+     
 
     """for i in data['organic_results']:
         print(json.dumps(i, indent=2))"""
